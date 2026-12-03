@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'benchmark'
+require 'uri'
 # This requires concurrent-ruby gem
 require 'concurrent'
 

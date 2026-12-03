@@ -1,4 +1,4 @@
-FROM ruby:2.5-slim
+FROM ruby:4.0-slim
 
 # Credits to https://raw.githubusercontent.com/etown/install-sysdig-module/master/Dockerfile
 ARG SYSDIGVER=0.26.2

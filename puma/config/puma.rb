@@ -71,7 +71,7 @@ bind 'unix:///tmp/puma.sock'
 #
 # This can be called multiple times to add code each time.
 #
-on_restart do
+before_restart do
   puts 'On restart...'
 end
 
@@ -90,7 +90,7 @@ workers 1
 # Code to run when a worker boots to setup the process before booting
 # the app.
 # This can be called multiple times to add hooks.
-on_worker_boot do
+before_worker_boot do
   puts 'On worker boot...'
 end
 

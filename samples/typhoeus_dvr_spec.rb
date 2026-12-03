@@ -8,18 +8,18 @@ require_relative 'typhoeus_dvr'
 def remove_previous_record(request)
   filename = request.url_to_filename(@url)
   File.delete filename if File.exist?(filename)
-  File.exist?(filename).must_equal false
+  _(File.exist?(filename)).must_equal false
 end
 
 def verify_response(response, url)
-  response.wont_be_nil
-  response.effective_url.must_equal url
+  _(response).wont_be_nil
+  _(response.effective_url).must_equal url
   nil
 end
 
 def verify_recorded_file(filename, url)
-  File.exist?(filename).must_equal true
-  File.read(filename).include?(url).must_equal true
+  _(File.exist?(filename)).must_equal true
+  _(File.read(filename).include?(url)).must_equal true
 end
 
 class TyphoeusDvrSpec < Minitest::Test
@@ -39,13 +39,13 @@ class TyphoeusDvrSpec < Minitest::Test
       it "Should overwrite the record mode variable" do
         ENV['TYPHOEUS_DVR_MODE'] = TyphoeusDVR::RECORD_MODE_NONE.to_s
         load "typhoeus_dvr.rb"
-        TyphoeusDVR.record_mode.must_equal TyphoeusDVR::RECORD_MODE_NONE
+        _(TyphoeusDVR.record_mode).must_equal TyphoeusDVR::RECORD_MODE_NONE
         ENV['TYPHOEUS_DVR_MODE'] = TyphoeusDVR::RECORD_MODE_RECORD.to_s
         load "typhoeus_dvr.rb"
-        TyphoeusDVR.record_mode.must_equal TyphoeusDVR::RECORD_MODE_RECORD
+        _(TyphoeusDVR.record_mode).must_equal TyphoeusDVR::RECORD_MODE_RECORD
         ENV['TYPHOEUS_DVR_MODE'] = TyphoeusDVR::RECORD_MODE_REPLAY.to_s
         load "typhoeus_dvr.rb"
-        TyphoeusDVR.record_mode.must_equal TyphoeusDVR::RECORD_MODE_REPLAY
+        _(TyphoeusDVR.record_mode).must_equal TyphoeusDVR::RECORD_MODE_REPLAY
         ENV.delete('TYPHOEUS_DVR_MODE')
       end
     end
@@ -68,7 +68,7 @@ class TyphoeusDvrSpec < Minitest::Test
           received = true
         end
         @request.run
-        received.must_equal true
+        _(received).must_equal true
 
         # Do it again using Hydra
         received = false 
@@ -76,7 +76,7 @@ class TyphoeusDvrSpec < Minitest::Test
         hydra = Typhoeus::Hydra.new
         hydra.queue @request
         hydra.run
-        received.must_equal true
+        _(received).must_equal true
         verify_recorded_file(@filename, @url)
       end
     end
@@ -99,12 +99,12 @@ class TyphoeusDvrSpec < Minitest::Test
           received = true
         end
         @request.run
-        received.must_equal true
+        _(received).must_equal true
 
         # Calibrate record file to snafu url
-        blob = File.read(@filename)
+        blob = File.binread(@filename)
         blob = blob.gsub(/fubar/, 'snafu')
-        File.write(@filename, blob)
+        File.binwrite(@filename, blob)
         calibrated_url = 'http://snafu/'
 
         # Now in replay mode
@@ -116,14 +116,14 @@ class TyphoeusDvrSpec < Minitest::Test
           received = true
         end
         @request.run
-        received.must_equal true
+        _(received).must_equal true
 
         # Do it again using Hydra
         received = false 
         hydra = Typhoeus::Hydra.new
         hydra.queue @request
         hydra.run
-        received.must_equal true
+        _(received).must_equal true
       end
     end
   end
